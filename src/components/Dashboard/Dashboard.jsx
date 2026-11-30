@@ -122,7 +122,7 @@ export default function Dashboard({
   };
 
   const handleSnooze = async () => {
-    const mins = settings.snoozeMinutes || 5;
+    const mins = settings.snoozeMinutes || 2;
     await snoozeReminder(settings, mins);
     setBannerMessage(t.snoozeBtn.replace("{mins}", mins));
   };
@@ -153,7 +153,7 @@ export default function Dashboard({
               <div className={styles.userName}>
                 {trimmedName || t.defaultName}
               </div>
-              <span className={styles.planPill}>{settings.planBadge}</span>
+              {/* <span className={styles.planPill}>{settings.planBadge}</span> */}
             </div>
           </div>
 
@@ -177,7 +177,7 @@ export default function Dashboard({
               onClick={onOpenSettings}
             >
               <SettingsIcon size={17} />
-              <span>{t.settings}</span>
+              {/* <span>{t.settings}</span> */}
             </button>
           </div>
         </div>
@@ -233,7 +233,7 @@ export default function Dashboard({
           >
             <AlarmClock size={21} />
             <span>
-              {t.snoozeBtn.replace("{mins}", settings.snoozeMinutes || 5)}
+              {t.snoozeBtn.replace("{mins}", settings.snoozeMinutes || 2)}
             </span>
           </button>
           <button

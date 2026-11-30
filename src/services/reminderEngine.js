@@ -204,7 +204,7 @@ export async function cancelAllReminders() {
   }
 }
 
-export async function snoozeReminder(settings, snoozeMinutes = 5) {
+export async function snoozeReminder(settings, snoozeMinutes = 2) {
   if (!settings.isReminderActive) return;
   const t = getTranslations(settings.language);
   await cancelAllReminders();
@@ -240,8 +240,8 @@ export async function startHomeDepartureMonitor(settings, onTriggerAlert) {
   }
 
   const HOME_RADIUS_METERS = 150;
-  const FIVE_MIN_AWAY_METERS = 2500;
-  const FIVE_MINUTES_MS = 5 * 60 * 1000;
+  const TWO_MIN_AWAY_METERS = 2500;
+  const TWO_MINUTES_MS = 2 * 60 * 1000;
   let alertFiredForTrip = false;
 
   const evaluatePosition = async (coords) => {
@@ -270,7 +270,7 @@ export async function startHomeDepartureMonitor(settings, onTriggerAlert) {
 
     if (
       !alertFiredForTrip &&
-      (distance >= FIVE_MIN_AWAY_METERS || elapsedAway >= FIVE_MINUTES_MS)
+      (distance >= TWO_MIN_AWAY_METERS || elapsedAway >= TWO_MINUTES_MS)
     ) {
       alertFiredForTrip = true;
       await speakReminder(

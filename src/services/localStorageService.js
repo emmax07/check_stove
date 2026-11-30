@@ -7,7 +7,7 @@ export const DEFAULT_LOCAL_SETTINGS = {
   planBadge: "Home Safety Active",
   isReminderActive: true,
   intervalMinutes: 2, // 5, 10, 15, 30, or 60
-  snoozeMinutes: 5,
+  snoozeMinutes: 2,
   bedtimeEnabled: true,
   bedtimeTime: "21:30",
   voiceGender: "female", // 'female' | 'male'

@@ -8,6 +8,7 @@ import {
   MapPin,
   LocateFixed,
   Clock,
+  AlarmClock,
   Volume2,
   Moon,
 } from "lucide-react";
@@ -18,6 +19,8 @@ import {
   geocodeAddressOnDevice,
 } from "../../services/reminderEngine";
 import Footer from "../Footer/Footer";
+
+const SNOOZE_OPTIONS = [2, 5, 10];
 
 export default function Settings({ settings, onUpdateSettings, onBack }) {
   const [nameInput, setNameInput] = useState(settings.userName || "");
@@ -227,6 +230,27 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
                 onClick={() => onUpdateSettings({ intervalMinutes: mins })}
               >
                 {mins} Mins
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.section}>
+          <h2 className={styles.sectionTitle}>
+            <AlarmClock size={20} color="var(--brand-blue)" />
+            <span>{t.snoozeSection || "Snooze Duration"}</span>
+          </h2>
+          <div className={styles.choiceRow}>
+            {SNOOZE_OPTIONS.map((mins) => (
+              <button
+                key={mins}
+                type="button"
+                className={`${styles.choiceBtn} ${
+                  (settings.snoozeMinutes ?? 5) === mins ? styles.selected : ""
+                }`}
+                onClick={() => onUpdateSettings({ snoozeMinutes: mins })}
+              >
+                {mins} {mins === 1 ? "Min" : "Mins"}
               </button>
             ))}
           </div>
