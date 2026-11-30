@@ -217,7 +217,7 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
             <span>{t.intervalSection}</span>
           </h2>
           <div className={styles.choiceRow}>
-            {[15, 30, 60].map((mins) => (
+            {[2, 5, 10, 15, 30, 60].map((mins) => (
               <button
                 key={mins}
                 type="button"

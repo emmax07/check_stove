@@ -309,7 +309,7 @@ export default function Dashboard({
           <div className={styles.controlGroup}>
             <span className={styles.controlLabel}>{t.remindMeEvery}</span>
             <div className={styles.segmented3}>
-              {[15, 30, 60].map((mins) => (
+              {[2, 5, 10, 15, 30, 60].map((mins) => (
                 <button
                   key={mins}
                   type="button"

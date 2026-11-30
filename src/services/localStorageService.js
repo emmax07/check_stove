@@ -6,7 +6,7 @@ export const DEFAULT_LOCAL_SETTINGS = {
   userName: "", // User-entered name or nickname (stored on device)
   planBadge: "Home Safety Active",
   isReminderActive: true,
-  intervalMinutes: 15, // 15, 30, or 60
+  intervalMinutes: 2, // 5, 10, 15, 30, or 60
   snoozeMinutes: 5,
   bedtimeEnabled: true,
   bedtimeTime: "21:30",
