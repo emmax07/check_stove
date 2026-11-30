@@ -1,0 +1,448 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  padding: 18px 16px 32px;
+}
+
+.shell {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: screenEnter 0.34s var(--ease-classic) both;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profileCluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-blue), #38bdf8);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+
+.userName {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.planPill {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--brand-gold);
+  color: var(--brand-gold-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.themeBtn,
+.settingsBtn {
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: var(--shadow-card);
+}
+
+.themeBtn {
+  width: 42px;
+  padding: 0;
+}
+
+.settingsBtn {
+  padding: 0 14px;
+}
+
+.brandHeader {
+  text-align: center;
+  padding: 2px 0;
+}
+
+.appTitle {
+  font-size: 31px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.alertBanner {
+  background: rgba(255, 184, 28, 0.18);
+  border: 1.5px solid var(--brand-gold);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.heroBtn {
+  width: 100%;
+  border-radius: 22px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+}
+
+.heroOn {
+  background: linear-gradient(180deg, #e11d48 0%, var(--danger-bg) 100%);
+  border: 3px solid var(--danger-border);
+  box-shadow: var(--shadow-hero-on);
+  animation: softPulse 2.8s var(--ease-classic) infinite;
+}
+
+.heroOff {
+  background: linear-gradient(180deg, var(--brand-blue) 0%, #00569e 100%);
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--shadow-hero-off);
+}
+
+.heroEyebrow {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+
+.heroMain {
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.heroHint {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  opacity: 0.92;
+}
+
+.confirmBtn {
+  width: 100%;
+  min-height: 62px;
+  border-radius: 16px;
+  background: var(--brand-blue);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 6px 16px rgba(0, 114, 206, 0.25);
+}
+
+.confirmBtn:hover {
+  background: var(--brand-blue-hover);
+}
+
+.snoozeRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.snoozeBtn {
+  min-height: 58px;
+  border-radius: 16px;
+  background: var(--brand-gold);
+  color: var(--brand-gold-text);
+  font-size: 17px;
+  font-weight: 800;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 14px rgba(255, 184, 28, 0.28);
+}
+
+.snoozeBtn:hover {
+  background: var(--brand-gold-hover);
+  box-shadow: var(--shadow-elevated);
+}
+
+.voiceTestBtn {
+  min-height: 58px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.detectedPill {
+  background: var(--safe-soft);
+  color: var(--safe-bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.mapBox {
+  position: relative;
+  height: 118px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background:
+    linear-gradient(90deg, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+    linear-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+    var(--bg-subtle);
+  background-size: 26px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.geofenceRing {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(0, 114, 206, 0.14);
+  border: 2px dashed var(--brand-blue);
+}
+
+.homePin {
+  position: relative;
+  z-index: 2;
+  background: var(--brand-blue);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.mapFooter {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.metaBtn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 13px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metaBtn:hover {
+  border-color: var(--brand-blue);
+  box-shadow: var(--shadow-card);
+}
+
+.metaLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.controlLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.controlSub {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.segmented3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg-pill);
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+}
+
+.segmented2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  background: var(--bg-pill);
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+}
+
+.segBtn {
+  padding: 10px 8px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.segActive {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.inlineRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.timeBadgeInput {
+  background: var(--bg-pill);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.switchBtn {
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  padding: 3px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.switchOn {
+  background: var(--brand-blue);
+}
+
+.switchThumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: block;
+  transition: transform 0.22s var(--ease-classic);
+}
+
+.switchOn .switchThumb {
+  transform: translateX(24px);
+}

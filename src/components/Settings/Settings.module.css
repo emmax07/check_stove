@@ -1,0 +1,149 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  padding: 18px 16px 32px;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: screenEnter 0.34s var(--ease-classic) both;
+}
+
+.backBtn {
+  background: var(--brand-blue);
+  color: #ffffff;
+  padding: 16px 18px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-hero-off);
+}
+
+.backBtn:hover {
+  background: var(--brand-blue-hover);
+}
+
+.section {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.choiceRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.choiceBtn {
+  padding: 15px 10px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  background: var(--bg-pill);
+  color: var(--text-secondary);
+}
+
+.selected {
+  background: var(--brand-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 114, 206, 0.25);
+}
+
+.addressForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input {
+  font-size: 17px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.timeInput {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.saveAddrBtn {
+  background: var(--brand-blue);
+  color: #ffffff;
+  padding: 15px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.gpsBtn {
+  background: var(--safe-bg);
+  color: #ffffff;
+  padding: 15px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hint {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.savedBox {
+  background: var(--safe-soft);
+  border: 1.5px solid var(--safe-bg);
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--safe-bg);
+}
+
+.errorText {
+  color: var(--danger-bg);
+  font-weight: 700;
+  font-size: 15px;
+}

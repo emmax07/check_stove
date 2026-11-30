@@ -1,0 +1,28 @@
+.footer {
+  margin-top: 8px;
+  padding: 16px 4px 8px;
+  border-top: 1.5px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.company {
+  color: var(--text-secondary);
+  font-weight: 800;
+}
+
+.right {
+  text-align: right;
+}

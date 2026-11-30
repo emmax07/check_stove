@@ -1,0 +1,394 @@
+import { useEffect, useState } from "react";
+import {
+  Sun,
+  Moon,
+  Settings as SettingsIcon,
+  CheckCircle2,
+  AlarmClock,
+  Volume2,
+  MapPin,
+  Navigation,
+  ChevronRight,
+  Home,
+  BellRing,
+  UserRound,
+} from "lucide-react";
+import styles from "./Dashboard.module.css";
+import { getTranslations } from "../../services/i18n";
+import {
+  speakReminder,
+  stopSpeaking,
+  scheduleReminders,
+  cancelAllReminders,
+  snoozeReminder,
+  startHomeDepartureMonitor,
+  stopHomeDepartureMonitor,
+} from "../../services/reminderEngine";
+import Footer from "../Footer/Footer";
+
+export default function Dashboard({
+  settings,
+  onUpdateSettings,
+  onOpenSettings,
+}) {
+  const [bannerMessage, setBannerMessage] = useState("");
+  const t = getTranslations(settings.language);
+
+  useEffect(() => {
+    let foregroundInterval = null;
+
+    if (settings.isReminderActive) {
+      scheduleReminders(settings);
+      startHomeDepartureMonitor(settings, () => {
+        setBannerMessage(t.speechPhrase);
+      });
+
+      foregroundInterval = setInterval(
+        () => {
+          if (!settings.isReminderActive) return;
+          speakReminder(settings.voiceGender, settings.language, 3);
+          setBannerMessage(t.speechPhrase);
+        },
+        settings.intervalMinutes * 60 * 1000,
+      );
+    } else {
+      cancelAllReminders();
+      stopHomeDepartureMonitor();
+    }
+
+    return () => {
+      if (foregroundInterval) clearInterval(foregroundInterval);
+      stopHomeDepartureMonitor();
+    };
+  }, [
+    settings.isReminderActive,
+    settings.intervalMinutes,
+    settings.voiceGender,
+    settings.language,
+    settings.leaveHomeAlertEnabled,
+    settings.homeLocation,
+    settings.bedtimeEnabled,
+    settings.bedtimeTime,
+    t.speechPhrase,
+  ]);
+
+  const handleToggleMaster = async () => {
+    const next = !settings.isReminderActive;
+    onUpdateSettings({ isReminderActive: next });
+
+    if (next) {
+      setBannerMessage(
+        t.checkingEvery.replace("{mins}", settings.intervalMinutes),
+      );
+      await speakReminder(
+        settings.voiceGender,
+        settings.language,
+        1,
+        t.voiceStoveOn,
+      );
+    } else {
+      await cancelAllReminders();
+      stopHomeDepartureMonitor();
+      stopSpeaking();
+      setBannerMessage(t.remindersOff);
+      await speakReminder(
+        settings.voiceGender,
+        settings.language,
+        1,
+        t.voiceStoveOff,
+      );
+    }
+  };
+
+  const handleConfirmChecked = async () => {
+    const now = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    onUpdateSettings({
+      isReminderActive: false,
+      lastConfirmedAt: now,
+    });
+    await cancelAllReminders();
+    stopHomeDepartureMonitor();
+    stopSpeaking();
+    setBannerMessage(t.lastConfirmed.replace("{time}", now));
+    await speakReminder(
+      settings.voiceGender,
+      settings.language,
+      1,
+      t.voiceStoveChecked,
+    );
+  };
+
+  const handleSnooze = async () => {
+    const mins = settings.snoozeMinutes || 5;
+    await snoozeReminder(settings, mins);
+    setBannerMessage(t.snoozeBtn.replace("{mins}", mins));
+  };
+
+  const handleToggleTheme = () => {
+    onUpdateSettings({ theme: settings.theme === "dark" ? "light" : "dark" });
+  };
+
+  const trimmedName = (settings.userName || "").trim();
+  const initials = trimmedName
+    ? trimmedName
+        .split(/\s+/)
+        .map((part) => part[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase()
+    : null;
+
+  return (
+    <div className={styles.page}>
+      <main className={styles.shell}>
+        <div className={styles.topBar}>
+          <div className={styles.profileCluster}>
+            <div className={styles.avatar}>
+              {initials || <UserRound size={22} />}
+            </div>
+            <div>
+              <div className={styles.userName}>
+                {trimmedName || t.defaultName}
+              </div>
+              <span className={styles.planPill}>{settings.planBadge}</span>
+            </div>
+          </div>
+
+          <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.themeBtn}
+              onClick={handleToggleTheme}
+              aria-label="Toggle Light and Dark Mode"
+              title={settings.theme === "dark" ? "Light Mode" : "Dark Mode"}
+            >
+              {settings.theme === "dark" ? (
+                <Sun size={19} />
+              ) : (
+                <Moon size={19} />
+              )}
+            </button>
+            <button
+              type="button"
+              className={styles.settingsBtn}
+              onClick={onOpenSettings}
+            >
+              <SettingsIcon size={17} />
+              <span>{t.settings}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.brandHeader}>
+          <h1 className={styles.appTitle}>{t.appTitle}</h1>
+          <p className={styles.subtitle}>
+            {settings.isReminderActive
+              ? t.checkingEvery.replace("{mins}", settings.intervalMinutes)
+              : settings.lastConfirmedAt
+                ? t.lastConfirmed.replace("{time}", settings.lastConfirmedAt)
+                : t.tapWhenInUse}
+          </p>
+        </div>
+
+        {bannerMessage && (
+          <div className={styles.alertBanner}>
+            <BellRing size={18} />
+            <span>{bannerMessage}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className={`${styles.heroBtn} ${
+            settings.isReminderActive ? styles.heroOn : styles.heroOff
+          }`}
+          onClick={handleToggleMaster}
+        >
+          <span className={styles.heroEyebrow}>{t.stoveStatus}</span>
+          <span className={styles.heroMain}>
+            {settings.isReminderActive ? t.stoveIsOn : t.remindersOff}
+          </span>
+          <span className={styles.heroHint}>
+            {settings.isReminderActive ? t.tapToTurnOff : t.tapToTurnOn}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={styles.confirmBtn}
+          onClick={handleConfirmChecked}
+        >
+          <CheckCircle2 size={22} />
+          <span>{t.confirmBtn}</span>
+        </button>
+
+        <div className={styles.snoozeRow}>
+          <button
+            type="button"
+            className={styles.snoozeBtn}
+            onClick={handleSnooze}
+          >
+            <AlarmClock size={21} />
+            <span>
+              {t.snoozeBtn.replace("{mins}", settings.snoozeMinutes || 5)}
+            </span>
+          </button>
+          <button
+            type="button"
+            className={styles.voiceTestBtn}
+            onClick={() =>
+              speakReminder(settings.voiceGender, settings.language, 3)
+            }
+          >
+            <Volume2 size={19} />
+            <span>{t.voiceBtn}</span>
+          </button>
+        </div>
+
+        <section className={styles.card}>
+          <div className={styles.cardTitleRow}>
+            <Navigation size={20} color="var(--brand-blue)" />
+            <span>{t.leavingHomeTitle}</span>
+          </div>
+          <div className={styles.statusRow}>
+            <span>
+              {t.statusLabel}{" "}
+              {settings.leaveHomeAlertEnabled
+                ? t.monitoringProximity
+                : t.proximityPaused}
+            </span>
+            {settings.homeLocation && (
+              <span className={styles.detectedPill}>{t.homeDetected}</span>
+            )}
+          </div>
+
+          <div className={styles.mapBox}>
+            <div className={styles.geofenceRing} />
+            <div className={styles.homePin}>
+              <Home size={14} />
+              <span>{settings.homeLocation?.addressLabel || t.notSet}</span>
+            </div>
+            <div className={styles.mapFooter}>
+              <span>{t.perimeterLabel}</span>
+              <span>{t.localGpsLabel}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={styles.metaBtn}
+            onClick={onOpenSettings}
+          >
+            <span className={styles.metaLeft}>
+              <MapPin size={18} color="var(--brand-blue)" />
+              <span>
+                {t.editHomeLocation}{" "}
+                {settings.homeLocation?.addressLabel || t.notSet}
+              </span>
+            </span>
+            <ChevronRight size={18} />
+          </button>
+
+          <button
+            type="button"
+            className={styles.metaBtn}
+            onClick={onOpenSettings}
+          >
+            <span className={styles.metaLeft}>
+              <AlarmClock size={18} color="var(--brand-gold)" />
+              <span>{t.alertTiming}</span>
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        </section>
+
+        <section className={styles.card}>
+          <div className={styles.controlGroup}>
+            <span className={styles.controlLabel}>{t.remindMeEvery}</span>
+            <div className={styles.segmented3}>
+              {[15, 30, 60].map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  className={`${styles.segBtn} ${
+                    settings.intervalMinutes === mins ? styles.segActive : ""
+                  }`}
+                  onClick={() => onUpdateSettings({ intervalMinutes: mins })}
+                >
+                  {mins} Mins
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.controlGroup}>
+            <span className={styles.controlLabel}>{t.reminderVoice}</span>
+            <div className={styles.segmented2}>
+              {["female", "male"].map((gender) => (
+                <button
+                  key={gender}
+                  type="button"
+                  className={`${styles.segBtn} ${
+                    settings.voiceGender === gender ? styles.segActive : ""
+                  }`}
+                  onClick={() => {
+                    onUpdateSettings({ voiceGender: gender });
+                    speakReminder(gender, settings.language, 3);
+                  }}
+                >
+                  {gender === "female" ? t.female : t.male}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.inlineRow}>
+            <span className={styles.controlLabel}>{t.dailyBedtimeCheck}</span>
+            <input
+              type="time"
+              className={styles.timeBadgeInput}
+              value={settings.bedtimeTime}
+              onChange={(e) =>
+                onUpdateSettings({
+                  bedtimeTime: e.target.value,
+                  bedtimeEnabled: true,
+                })
+              }
+            />
+          </div>
+
+          <div className={styles.inlineRow}>
+            <div>
+              <div className={styles.controlLabel}>
+                {t.leavingHomeSafetyAlert}
+              </div>
+              <span className={styles.controlSub}>
+                {settings.homeLocation?.addressLabel || t.locationNotSet}
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.leaveHomeAlertEnabled}
+              className={`${styles.switchBtn} ${
+                settings.leaveHomeAlertEnabled ? styles.switchOn : ""
+              }`}
+              onClick={() =>
+                onUpdateSettings({
+                  leaveHomeAlertEnabled: !settings.leaveHomeAlertEnabled,
+                })
+              }
+            >
+              <span className={styles.switchThumb} />
+            </button>
+          </div>
+        </section>
+
+        <Footer language={settings.language} />
+      </main>
+    </div>
+  );
+}
