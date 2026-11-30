@@ -19,7 +19,8 @@ import {
   speakReminder,
   stopSpeaking,
   scheduleReminders,
-  cancelAllReminders,
+  cancelScheduledIntervalReminders,
+  clearDepartureAlertAndReminders,
   snoozeReminder,
   startHomeDepartureMonitor,
   stopHomeDepartureMonitor,
@@ -34,41 +35,77 @@ export default function Dashboard({
   const [bannerMessage, setBannerMessage] = useState("");
   const t = getTranslations(settings.language);
 
+  const {
+    isReminderActive,
+    intervalMinutes,
+    voiceGender,
+    language,
+    bedtimeEnabled,
+    bedtimeTime,
+    leaveHomeAlertEnabled,
+    homeLocation,
+  } = settings;
+
+  // Foreground interval and scheduled reminders for active stove sessions
   useEffect(() => {
     let foregroundInterval = null;
 
-    if (settings.isReminderActive) {
-      scheduleReminders(settings);
-      startHomeDepartureMonitor(settings, () => {
-        setBannerMessage(t.speechPhrase);
+    if (isReminderActive) {
+      scheduleReminders({
+        isReminderActive,
+        intervalMinutes,
+        voiceGender,
+        language,
+        bedtimeEnabled,
+        bedtimeTime,
       });
 
       foregroundInterval = setInterval(
         () => {
-          if (!settings.isReminderActive) return;
-          speakReminder(settings.voiceGender, settings.language, 3);
+          if (!isReminderActive) return;
+          speakReminder(voiceGender, language, 3);
           setBannerMessage(t.speechPhrase);
         },
-        settings.intervalMinutes * 60 * 1000,
+        intervalMinutes * 60 * 1000,
       );
     } else {
-      cancelAllReminders();
-      stopHomeDepartureMonitor();
+      cancelScheduledIntervalReminders();
     }
 
     return () => {
       if (foregroundInterval) clearInterval(foregroundInterval);
-      stopHomeDepartureMonitor();
     };
   }, [
-    settings.isReminderActive,
-    settings.intervalMinutes,
-    settings.voiceGender,
-    settings.language,
-    settings.leaveHomeAlertEnabled,
-    settings.homeLocation,
-    settings.bedtimeEnabled,
-    settings.bedtimeTime,
+    isReminderActive,
+    intervalMinutes,
+    voiceGender,
+    language,
+    bedtimeEnabled,
+    bedtimeTime,
+    t.speechPhrase,
+  ]);
+
+  // Departure monitor runs whenever leaveHomeAlertEnabled and homeLocation are set,
+  // persisting across backgrounding/unmount until Stove Check is confirmed.
+  useEffect(() => {
+    if (leaveHomeAlertEnabled && homeLocation) {
+      startHomeDepartureMonitor(
+        {
+          leaveHomeAlertEnabled,
+          homeLocation,
+          language,
+          voiceGender,
+        },
+        () => {
+          setBannerMessage(t.speechPhrase);
+        },
+      );
+    }
+  }, [
+    leaveHomeAlertEnabled,
+    homeLocation,
+    language,
+    voiceGender,
     t.speechPhrase,
   ]);
 
@@ -87,8 +124,7 @@ export default function Dashboard({
         t.voiceStoveOn,
       );
     } else {
-      await cancelAllReminders();
-      stopHomeDepartureMonitor();
+      await cancelScheduledIntervalReminders();
       stopSpeaking();
       setBannerMessage(t.remindersOff);
       await speakReminder(
@@ -109,8 +145,8 @@ export default function Dashboard({
       isReminderActive: false,
       lastConfirmedAt: now,
     });
-    await cancelAllReminders();
-    stopHomeDepartureMonitor();
+    await clearDepartureAlertAndReminders();
+    await stopHomeDepartureMonitor();
     stopSpeaking();
     setBannerMessage(t.lastConfirmed.replace("{time}", now));
     await speakReminder(
@@ -121,10 +157,11 @@ export default function Dashboard({
     );
   };
 
+  const snoozeMins = settings.snoozeMinutes ?? 5;
+
   const handleSnooze = async () => {
-    const mins = settings.snoozeMinutes || 2;
-    await snoozeReminder(settings, mins);
-    setBannerMessage(t.snoozeBtn.replace("{mins}", mins));
+    await snoozeReminder(settings, snoozeMins);
+    setBannerMessage(t.snoozeBtn.replace("{mins}", snoozeMins));
   };
 
   const handleToggleTheme = () => {
@@ -232,9 +269,7 @@ export default function Dashboard({
             onClick={handleSnooze}
           >
             <AlarmClock size={21} />
-            <span>
-              {t.snoozeBtn.replace("{mins}", settings.snoozeMinutes || 2)}
-            </span>
+            <span>{t.snoozeBtn.replace("{mins}", snoozeMins)}</span>
           </button>
           <button
             type="button"

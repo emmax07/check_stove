@@ -2,11 +2,21 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { Geolocation } from "@capacitor/geolocation";
+import { registerPlugin } from "@capacitor/core";
 import { getTranslations } from "./i18n";
 
+const BackgroundGeolocation = registerPlugin("BackgroundGeolocation");
+
 const DEFAULT_REPEAT_COUNT = 3;
-let departureWatchId = null;
-let leftHomeTimestamp = null;
+const HOME_RADIUS_METERS = 150;
+const TWO_MIN_AWAY_METERS = 2500;
+const TWO_MINUTES_MS = 2 * 60 * 1000;
+
+const STORAGE_LEFT_HOME_AT = "stove_left_home_at";
+const STORAGE_ALERT_FIRED = "stove_departure_alert_fired";
+
+let departureWatcherId = null;
+let webWatchId = null;
 let speechGenerationId = 0;
 
 const pauseMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -91,8 +101,6 @@ export function stopSpeaking() {
   }
 }
 
-// Defaults to t.speechPhrase ("Check stove") for alert notifications;
-// supports customText for button feedback ("Check stove on", "Check stove off", "Stove checked (it is off)")
 export async function speakReminder(
   voiceGender = "female",
   language = "en",
@@ -153,7 +161,7 @@ export async function requestAppPermissions() {
 
 export async function scheduleReminders(settings) {
   const t = getTranslations(settings.language);
-  await cancelAllReminders();
+  await cancelScheduledIntervalReminders();
   if (!settings.isReminderActive) return;
 
   const soundFile =
@@ -172,6 +180,7 @@ export async function scheduleReminders(settings) {
         body: t.speechPhrase,
         schedule: {
           at: new Date(now + i * settings.intervalMinutes * 60 * 1000),
+          allowWhileIdle: true,
         },
         sound: soundFile,
       });
@@ -186,12 +195,38 @@ export async function scheduleReminders(settings) {
         schedule: {
           on: { hour, minute },
           repeats: true,
+          allowWhileIdle: true,
         },
         sound: soundFile,
       });
     }
 
     await LocalNotifications.schedule({ notifications });
+  }
+}
+
+export async function cancelScheduledIntervalReminders() {
+  if (!Capacitor.isNativePlatform()) return;
+  const ids = [
+    ...Array.from({ length: 12 }, (_, idx) => ({ id: 101 + idx })),
+    { id: 999 },
+  ];
+  await LocalNotifications.cancel({ notifications: ids });
+}
+
+// Only called when the user explicitly confirms "Stove Check (it is off)"
+export async function clearDepartureAlertAndReminders() {
+  localStorage.removeItem(STORAGE_LEFT_HOME_AT);
+  localStorage.removeItem(STORAGE_ALERT_FIRED);
+
+  if (Capacitor.isNativePlatform()) {
+    await LocalNotifications.cancel({
+      notifications: [{ id: 500 }, { id: 777 }],
+    });
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications.length > 0) {
+      await LocalNotifications.cancel(pending);
+    }
   }
 }
 
@@ -204,7 +239,7 @@ export async function cancelAllReminders() {
   }
 }
 
-export async function snoozeReminder(settings, snoozeMinutes = 2) {
+export async function snoozeReminder(settings, snoozeMinutes = 5) {
   if (!settings.isReminderActive) return;
   const t = getTranslations(settings.language);
   await cancelAllReminders();
@@ -220,7 +255,10 @@ export async function snoozeReminder(settings, snoozeMinutes = 2) {
           id: 500,
           title: t.appTitle,
           body: t.speechPhrase,
-          schedule: { at: new Date(Date.now() + snoozeMinutes * 60 * 1000) },
+          schedule: {
+            at: new Date(Date.now() + snoozeMinutes * 60 * 1000),
+            allowWhileIdle: true,
+          },
           sound: soundFile,
         },
       ],
@@ -228,26 +266,54 @@ export async function snoozeReminder(settings, snoozeMinutes = 2) {
   }
 }
 
-export async function startHomeDepartureMonitor(settings, onTriggerAlert) {
+async function triggerDepartureNotification(settings) {
   const t = getTranslations(settings.language);
-  stopHomeDepartureMonitor();
-  if (
-    !settings.isReminderActive ||
-    !settings.leaveHomeAlertEnabled ||
-    !settings.homeLocation
+  const soundFile =
+    settings.voiceGender === "male"
+      ? "check_stove_male.wav"
+      : "check_stove_female.wav";
+
+  await speakReminder(
+    settings.voiceGender,
+    settings.language,
+    DEFAULT_REPEAT_COUNT,
+  );
+
+  if (Capacitor.isNativePlatform()) {
+    // Repeat every minute until user taps Stove Check (it is off)
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: 777,
+          title: t.appTitle,
+          body: t.speechPhrase,
+          schedule: {
+            every: "minute",
+            allowWhileIdle: true,
+          },
+          sound: soundFile,
+        },
+      ],
+    });
+  } else if (
+    "Notification" in window &&
+    Notification.permission === "granted"
   ) {
+    new Notification(t.appTitle, { body: t.speechPhrase });
+  }
+}
+
+export async function startHomeDepartureMonitor(settings, onTriggerAlert) {
+  await stopHomeDepartureMonitor();
+
+  // Stays active whenever leaveHomeAlertEnabled is ON with a homeLocation,
+  // and does NOT stop until the user clicks Stove Check (it is off).
+  if (!settings.leaveHomeAlertEnabled || !settings.homeLocation) {
     return;
   }
 
-  const HOME_RADIUS_METERS = 150;
-  const TWO_MIN_AWAY_METERS = 2500;
-  const TWO_MINUTES_MS = 2 * 60 * 1000;
-  let alertFiredForTrip = false;
-
   const evaluatePosition = async (coords) => {
-    if (!settings.isReminderActive || !settings.leaveHomeAlertEnabled) {
-      return;
-    }
+    if (!settings.leaveHomeAlertEnabled || !settings.homeLocation) return;
 
     const distance = getDistanceMeters(
       settings.homeLocation.lat,
@@ -256,64 +322,61 @@ export async function startHomeDepartureMonitor(settings, onTriggerAlert) {
       coords.longitude,
     );
 
+    const alreadyFired = localStorage.getItem(STORAGE_ALERT_FIRED) === "true";
+
     if (distance <= HOME_RADIUS_METERS) {
-      leftHomeTimestamp = null;
-      alertFiredForTrip = false;
+      localStorage.removeItem(STORAGE_LEFT_HOME_AT);
+      // Do NOT clear STORAGE_ALERT_FIRED here if you want the alert to stay active
+      // until the user explicitly clicks Stove Check (it is off).
       return;
     }
 
-    if (distance > HOME_RADIUS_METERS && !leftHomeTimestamp) {
-      leftHomeTimestamp = Date.now();
+    let leftHomeAt = Number(localStorage.getItem(STORAGE_LEFT_HOME_AT) || 0);
+    if (!leftHomeAt) {
+      leftHomeAt = Date.now();
+      localStorage.setItem(STORAGE_LEFT_HOME_AT, String(leftHomeAt));
     }
 
-    const elapsedAway = leftHomeTimestamp ? Date.now() - leftHomeTimestamp : 0;
+    const elapsedAway = Date.now() - leftHomeAt;
 
     if (
-      !alertFiredForTrip &&
+      !alreadyFired &&
       (distance >= TWO_MIN_AWAY_METERS || elapsedAway >= TWO_MINUTES_MS)
     ) {
-      alertFiredForTrip = true;
-      await speakReminder(
-        settings.voiceGender,
-        settings.language,
-        DEFAULT_REPEAT_COUNT,
-      );
-
-      if (Capacitor.isNativePlatform()) {
-        await LocalNotifications.schedule({
-          notifications: [
-            {
-              id: 777,
-              title: t.appTitle,
-              body: t.speechPhrase,
-              schedule: { at: new Date(Date.now() + 500) },
-              sound:
-                settings.voiceGender === "male"
-                  ? "check_stove_male.wav"
-                  : "check_stove_female.wav",
-            },
-          ],
-        });
-      } else if (
-        "Notification" in window &&
-        Notification.permission === "granted"
-      ) {
-        new Notification(t.appTitle, { body: t.speechPhrase });
-      }
-
+      localStorage.setItem(STORAGE_ALERT_FIRED, "true");
+      await triggerDepartureNotification(settings);
       if (onTriggerAlert) onTriggerAlert();
     }
   };
 
   if (Capacitor.isNativePlatform()) {
-    departureWatchId = await Geolocation.watchPosition(
-      { enableHighAccuracy: true, timeout: 15000 },
-      (position) => {
-        if (position) evaluatePosition(position.coords);
+    departureWatcherId = await BackgroundGeolocation.addWatcher(
+      {
+        backgroundMessage: `${getTranslations(settings.language).appTitle} - ${
+          getTranslations(settings.language).speechPhrase
+        }`,
+        backgroundTitle: getTranslations(settings.language).appTitle,
+        requestPermissions: true,
+        stale: false,
+        distanceFilter: 25,
+      },
+      (location, error) => {
+        if (error) {
+          if (error.code === "NOT_AUTHORIZED") {
+            console.warn("Background location permission not granted.");
+          }
+          return;
+        }
+        if (location) {
+          evaluatePosition({
+            latitude: location.latitude,
+            longitude: location.longitude,
+          });
+        }
       },
     );
   } else if ("geolocation" in navigator) {
-    departureWatchId = navigator.geolocation.watchPosition(
+    webWatchId = navigator.geolocation.watchPosition(
       (pos) => evaluatePosition(pos.coords),
       (err) => console.warn("Geolocation watch warning:", err),
       { enableHighAccuracy: true },
@@ -321,13 +384,17 @@ export async function startHomeDepartureMonitor(settings, onTriggerAlert) {
   }
 }
 
-export function stopHomeDepartureMonitor() {
-  if (departureWatchId !== null) {
-    if (Capacitor.isNativePlatform()) {
-      Geolocation.clearWatch({ id: departureWatchId });
-    } else if ("geolocation" in navigator) {
-      navigator.geolocation.clearWatch(departureWatchId);
+export async function stopHomeDepartureMonitor() {
+  if (departureWatcherId !== null && Capacitor.isNativePlatform()) {
+    try {
+      await BackgroundGeolocation.removeWatcher({ id: departureWatcherId });
+    } catch (err) {
+      console.warn("Could not remove background watcher:", err);
     }
-    departureWatchId = null;
+    departureWatcherId = null;
+  }
+  if (webWatchId !== null && "geolocation" in navigator) {
+    navigator.geolocation.clearWatch(webWatchId);
+    webWatchId = null;
   }
 }
