@@ -4,6 +4,7 @@ import {
   saveLocalSettings,
 } from "./services/localStorageService";
 import { requestAppPermissions } from "./services/reminderEngine";
+import { getAccentCssVars } from "./config/colorThemes";
 import Dashboard from "./components/Dashboard/Dashboard";
 import Settings from "./components/Settings/Settings";
 
@@ -22,6 +23,14 @@ export default function App() {
     );
   }, [settings.theme]);
 
+  useEffect(() => {
+    const accentVars = getAccentCssVars(settings.accentColor);
+    const rootStyle = document.documentElement.style;
+    Object.entries(accentVars).forEach(([key, value]) => {
+      rootStyle.setProperty(key, value);
+    });
+  }, [settings.accentColor]);
+
   const handleUpdateSettings = (partialData) => {
     setSettings((prev) => {
       const updated = { ...prev, ...partialData };
@@ -30,21 +39,24 @@ export default function App() {
     });
   };
 
-  if (screen === "settings") {
-    return (
-      <Settings
-        settings={settings}
-        onUpdateSettings={handleUpdateSettings}
-        onBack={() => setScreen("dashboard")}
-      />
-    );
-  }
+  const navClass =
+    screen === "settings" ? "navSlideFromRight" : "navSlideFromLeft";
 
   return (
-    <Dashboard
-      settings={settings}
-      onUpdateSettings={handleUpdateSettings}
-      onOpenSettings={() => setScreen("settings")}
-    />
+    <div key={screen} className={navClass}>
+      {screen === "settings" ? (
+        <Settings
+          settings={settings}
+          onUpdateSettings={handleUpdateSettings}
+          onBack={() => setScreen("dashboard")}
+        />
+      ) : (
+        <Dashboard
+          settings={settings}
+          onUpdateSettings={handleUpdateSettings}
+          onOpenSettings={() => setScreen("settings")}
+        />
+      )}
+    </div>
   );
 }

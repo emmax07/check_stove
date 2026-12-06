@@ -25,6 +25,7 @@ import {
   startHomeDepartureMonitor,
   stopHomeDepartureMonitor,
 } from "../../services/reminderEngine";
+import { getAccentCssVars } from "../../config/colorThemes";
 import Footer from "../Footer/Footer";
 
 export default function Dashboard({
@@ -44,7 +45,10 @@ export default function Dashboard({
     bedtimeTime,
     leaveHomeAlertEnabled,
     homeLocation,
+    accentColor,
   } = settings;
+
+  const glassStyle = getAccentCssVars(accentColor);
 
   // Foreground interval and scheduled reminders for active stove sessions
   useEffect(() => {
@@ -179,45 +183,51 @@ export default function Dashboard({
     : null;
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} style={glassStyle}>
+      <div className={styles.ambientOrbOne} aria-hidden="true" />
+      <div className={styles.ambientOrbTwo} aria-hidden="true" />
+
       <main className={styles.shell}>
-        <div className={styles.topBar}>
+        <header className={`${styles.glassPanel} ${styles.topBar}`}>
           <div className={styles.profileCluster}>
             <div className={styles.avatar}>
-              {initials || <UserRound size={22} />}
+              {initials || <UserRound size={24} />}
             </div>
             <div>
               <div className={styles.userName}>
                 {trimmedName || t.defaultName}
               </div>
-              {/* <span className={styles.planPill}>{settings.planBadge}</span> */}
+              {/* <div className={styles.statusSubtle}>
+                {settings.isReminderActive ? t.stoveIsOn : t.remindersOff}
+              </div> */}
             </div>
           </div>
 
           <div className={styles.headerActions}>
             <button
               type="button"
-              className={styles.themeBtn}
+              className={styles.iconGlassBtn}
               onClick={handleToggleTheme}
               aria-label="Toggle Light and Dark Mode"
               title={settings.theme === "dark" ? "Light Mode" : "Dark Mode"}
             >
               {settings.theme === "dark" ? (
-                <Sun size={19} />
+                <Sun size={20} />
               ) : (
-                <Moon size={19} />
+                <Moon size={20} />
               )}
             </button>
             <button
               type="button"
-              className={styles.settingsBtn}
+              className={styles.settingsGlassBtn}
               onClick={onOpenSettings}
+              aria-label={t.settings || "Settings"}
             >
-              <SettingsIcon size={17} />
-              {/* <span>{t.settings}</span> */}
+              <SettingsIcon size={19} />
+              {/* <span>{t.settings || "Settings"}</span> */}
             </button>
           </div>
-        </div>
+        </header>
 
         <div className={styles.brandHeader}>
           <h1 className={styles.appTitle}>{t.appTitle}</h1>
@@ -231,8 +241,8 @@ export default function Dashboard({
         </div>
 
         {bannerMessage && (
-          <div className={styles.alertBanner}>
-            <BellRing size={18} />
+          <div className={styles.alertBanner} role="status" aria-live="polite">
+            <BellRing size={20} />
             <span>{bannerMessage}</span>
           </div>
         )}
@@ -258,7 +268,7 @@ export default function Dashboard({
           className={styles.confirmBtn}
           onClick={handleConfirmChecked}
         >
-          <CheckCircle2 size={22} />
+          <CheckCircle2 size={24} />
           <span>{t.confirmBtn}</span>
         </button>
 
@@ -268,7 +278,7 @@ export default function Dashboard({
             className={styles.snoozeBtn}
             onClick={handleSnooze}
           >
-            <AlarmClock size={21} />
+            <AlarmClock size={22} />
             <span>{t.snoozeBtn.replace("{mins}", snoozeMins)}</span>
           </button>
           <button
@@ -278,14 +288,14 @@ export default function Dashboard({
               speakReminder(settings.voiceGender, settings.language, 3)
             }
           >
-            <Volume2 size={19} />
+            <Volume2 size={21} />
             <span>{t.voiceBtn}</span>
           </button>
         </div>
 
-        <section className={styles.card}>
+        <section className={`${styles.glassPanel} ${styles.card}`}>
           <div className={styles.cardTitleRow}>
-            <Navigation size={20} color="var(--brand-blue)" />
+            <Navigation size={21} className={styles.accentIcon} />
             <span>{t.leavingHomeTitle}</span>
           </div>
           <div className={styles.statusRow}>
@@ -303,7 +313,7 @@ export default function Dashboard({
           <div className={styles.mapBox}>
             <div className={styles.geofenceRing} />
             <div className={styles.homePin}>
-              <Home size={14} />
+              <Home size={15} />
               <span>{settings.homeLocation?.addressLabel || t.notSet}</span>
             </div>
             <div className={styles.mapFooter}>
@@ -318,13 +328,13 @@ export default function Dashboard({
             onClick={onOpenSettings}
           >
             <span className={styles.metaLeft}>
-              <MapPin size={18} color="var(--brand-blue)" />
+              <MapPin size={19} className={styles.accentIcon} />
               <span>
                 {t.editHomeLocation}{" "}
                 {settings.homeLocation?.addressLabel || t.notSet}
               </span>
             </span>
-            <ChevronRight size={18} />
+            <ChevronRight size={19} />
           </button>
 
           <button
@@ -333,14 +343,14 @@ export default function Dashboard({
             onClick={onOpenSettings}
           >
             <span className={styles.metaLeft}>
-              <AlarmClock size={18} color="var(--brand-gold)" />
+              <AlarmClock size={19} color="var(--brand-gold)" />
               <span>{t.alertTiming}</span>
             </span>
-            <ChevronRight size={18} />
+            <ChevronRight size={19} />
           </button>
         </section>
 
-        <section className={styles.card}>
+        <section className={`${styles.glassPanel} ${styles.card}`}>
           <div className={styles.controlGroup}>
             <span className={styles.controlLabel}>{t.remindMeEvery}</span>
             <div className={styles.segmented3}>
@@ -408,6 +418,7 @@ export default function Dashboard({
               type="button"
               role="switch"
               aria-checked={settings.leaveHomeAlertEnabled}
+              aria-label={t.leavingHomeSafetyAlert}
               className={`${styles.switchBtn} ${
                 settings.leaveHomeAlertEnabled ? styles.switchOn : ""
               }`}

@@ -11,6 +11,7 @@ import {
   AlarmClock,
   Volume2,
   Moon,
+  Palette,
 } from "lucide-react";
 import styles from "./Settings.module.css";
 import { getTranslations } from "../../services/i18n";
@@ -18,9 +19,10 @@ import {
   speakReminder,
   geocodeAddressOnDevice,
 } from "../../services/reminderEngine";
+import { COLOR_THEMES, getAccentCssVars } from "../../config/colorThemes";
 import Footer from "../Footer/Footer";
 
-const SNOOZE_OPTIONS = [2, 5, 10];
+const SNOOZE_OPTIONS = [1, 2, 5, 10, 15];
 
 export default function Settings({ settings, onUpdateSettings, onBack }) {
   const [nameInput, setNameInput] = useState(settings.userName || "");
@@ -29,6 +31,7 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
   const [loadingLoc, setLoadingLoc] = useState(false);
   const [locError, setLocError] = useState("");
   const t = getTranslations(settings.language);
+  const accentVars = getAccentCssVars(settings.accentColor);
 
   const handleSaveName = (e) => {
     e.preventDefault();
@@ -104,16 +107,59 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} style={accentVars}>
+      <div className={styles.ambientOrbOne} aria-hidden="true" />
+      <div className={styles.ambientOrbTwo} aria-hidden="true" />
+
       <div className={styles.container}>
         <button type="button" className={styles.backBtn} onClick={onBack}>
-          <ArrowLeft size={20} />
+          <ArrowLeft size={22} />
           <span>{t.backToMain}</span>
         </button>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <UserRound size={20} color="var(--brand-blue)" />
+            <Palette size={21} className={styles.accentIcon} />
+            <span>{t.colorThemeLabel || "App & Dashboard Color"}</span>
+          </h2>
+          <p className={styles.hint}>
+            {t.colorThemeHint ||
+              "Choose from 12 glassy color themes. Updates Settings and Dashboard right away."}
+          </p>
+          <div
+            className={styles.swatchGrid}
+            role="radiogroup"
+            aria-label={t.colorThemeLabel || "App & Dashboard Color"}
+          >
+            {COLOR_THEMES.map((item) => {
+              const selected = (settings.accentColor || "cerulean") === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className={`${styles.swatchBtn} ${
+                    selected ? styles.swatchSelected : ""
+                  }`}
+                  onClick={() => onUpdateSettings({ accentColor: item.id })}
+                >
+                  <span
+                    className={styles.swatchDot}
+                    style={{
+                      background: `linear-gradient(135deg, ${item.primary}, ${item.secondary})`,
+                    }}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={`${styles.glassCard} ${styles.section}`}>
+          <h2 className={styles.sectionTitle}>
+            <UserRound size={21} className={styles.accentIcon} />
             <span>{t.nameSection}</span>
           </h2>
           <p className={styles.hint}>{t.nameHint}</p>
@@ -140,9 +186,9 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
           )}
         </div>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <Languages size={20} color="var(--brand-blue)" />
+            <Languages size={21} className={styles.accentIcon} />
             <span>{t.languageSection}</span>
           </h2>
           <div className={styles.choiceRow}>
@@ -168,9 +214,9 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
           </div>
         </div>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <MapPin size={20} color="var(--brand-blue)" />
+            <MapPin size={21} className={styles.accentIcon} />
             <span>{t.homeAddressSection}</span>
           </h2>
           <p className={styles.hint}>{t.homeAddressHint}</p>
@@ -201,7 +247,7 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
             onClick={handleSaveCurrentGPS}
             disabled={loadingLoc}
           >
-            <LocateFixed size={19} />
+            <LocateFixed size={20} />
             <span>{t.useCurrentGps}</span>
           </button>
 
@@ -214,9 +260,9 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
           )}
         </div>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <Clock size={20} color="var(--brand-blue)" />
+            <Clock size={21} className={styles.accentIcon} />
             <span>{t.intervalSection}</span>
           </h2>
           <div className={styles.choiceRow}>
@@ -235,9 +281,9 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
           </div>
         </div>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <AlarmClock size={20} color="var(--brand-blue)" />
+            <AlarmClock size={21} className={styles.accentIcon} />
             <span>{t.snoozeSection || "Snooze Duration"}</span>
           </h2>
           <div className={styles.choiceRow}>
@@ -256,9 +302,9 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
           </div>
         </div>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <Volume2 size={20} color="var(--brand-blue)" />
+            <Volume2 size={21} className={styles.accentIcon} />
             <span>{t.voiceSection}</span>
           </h2>
           <div className={styles.twoCol}>
@@ -280,9 +326,9 @@ export default function Settings({ settings, onUpdateSettings, onBack }) {
           </div>
         </div>
 
-        <div className={styles.section}>
+        <div className={`${styles.glassCard} ${styles.section}`}>
           <h2 className={styles.sectionTitle}>
-            <Moon size={20} color="var(--brand-gold)" />
+            <Moon size={21} color="var(--brand-gold)" />
             <span>{t.bedtimeSection}</span>
           </h2>
           <div className={styles.twoCol}>

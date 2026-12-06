@@ -1,42 +1,122 @@
 .page {
-  min-height: 100vh;
+  position: relative;
+  min-height: 100dvh;
   background: var(--bg-canvas);
-  padding: 18px 16px 32px;
+  padding: 20px 16px 36px;
+  overflow-x: hidden;
+}
+
+.ambientOrbOne,
+.ambientOrbTwo {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(72px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+}
+
+.ambientOrbOne {
+  width: 300px;
+  height: 300px;
+  top: -80px;
+  left: -80px;
+  background: var(--accent-primary);
+  animation: orbFloat 11s ease-in-out infinite;
+}
+
+.ambientOrbTwo {
+  width: 280px;
+  height: 280px;
+  bottom: -60px;
+  right: -70px;
+  background: var(--accent-secondary);
+  animation: orbFloat 14s ease-in-out infinite reverse;
 }
 
 .container {
-  max-width: 480px;
+  position: relative;
+  z-index: 1;
+  max-width: 580px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  animation: screenEnter 0.34s var(--ease-classic) both;
+}
+
+.container > * {
+  animation: cardRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.container > *:nth-child(1) {
+  animation-delay: 0.02s;
+}
+.container > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.container > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.container > *:nth-child(4) {
+  animation-delay: 0.14s;
+}
+.container > *:nth-child(5) {
+  animation-delay: 0.18s;
+}
+.container > *:nth-child(6) {
+  animation-delay: 0.22s;
 }
 
 .backBtn {
-  background: var(--brand-blue);
+  min-height: 56px;
+  background: linear-gradient(
+    135deg,
+    var(--accent-primary),
+    var(--accent-secondary)
+  );
   color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
   padding: 16px 18px;
-  border-radius: 16px;
+  border-radius: 18px;
   font-size: 18px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: var(--shadow-hero-off);
+  box-shadow: 0 10px 24px var(--accent-glow);
+  cursor: pointer;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
 }
 
-.backBtn:hover {
-  background: var(--brand-blue-hover);
+.backBtn:active {
+  transform: scale(0.97);
+}
+
+.glassCard {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+:global(.dark) .glassCard,
+:global([data-theme="dark"]) .glassCard {
+  background: rgba(15, 23, 42, 0.62);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .section {
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 22px;
-  padding: 18px;
-  box-shadow: var(--shadow-card);
+  border-radius: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -45,10 +125,64 @@
 .sectionTitle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 19px;
+  gap: 9px;
+  font-size: 20px;
   font-weight: 800;
   color: var(--text-primary);
+}
+
+.accentIcon {
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.swatchBtn {
+  min-height: 46px;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: left;
+  gap: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.swatchBtn:active {
+  transform: scale(0.96);
+}
+
+.swatchDot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+
+.swatchSelected {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
 .choiceRow {
@@ -64,18 +198,30 @@
 }
 
 .choiceBtn {
-  padding: 15px 10px;
+  min-height: 48px;
+  padding: 14px 10px;
   border-radius: 14px;
   font-size: 16px;
   font-weight: 800;
-  background: var(--bg-pill);
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.choiceBtn:active {
+  transform: scale(0.96);
 }
 
 .selected {
-  background: var(--brand-blue);
+  background: var(--accent-primary);
+  border-color: rgba(255, 255, 255, 0.55);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 114, 206, 0.25);
+  box-shadow: 0 6px 14px var(--accent-glow);
 }
 
 .addressForm {
@@ -85,38 +231,50 @@
 }
 
 .input {
+  min-height: 50px;
   font-size: 17px;
   padding: 14px 16px;
   border-radius: 14px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-subtle);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.55);
   color: var(--text-primary);
   width: 100%;
 }
 
 .timeInput {
+  min-height: 50px;
   font-size: 20px;
   font-weight: 700;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-subtle);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.55);
   color: var(--text-primary);
   width: 100%;
 }
 
 .saveAddrBtn {
-  background: var(--brand-blue);
+  min-height: 50px;
+  background: var(--accent-primary);
   color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
   padding: 15px;
   border-radius: 14px;
   font-size: 16px;
   font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.saveAddrBtn:active {
+  transform: scale(0.97);
 }
 
 .gpsBtn {
+  min-height: 50px;
   background: var(--safe-bg);
   color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
   padding: 15px;
   border-radius: 14px;
   font-size: 16px;
@@ -125,6 +283,12 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gpsBtn:active {
+  transform: scale(0.97);
 }
 
 .hint {
@@ -146,4 +310,33 @@
   color: var(--danger-bg);
   font-weight: 700;
   font-size: 15px;
+}
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes cardRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambientOrbOne,
+  .ambientOrbTwo,
+  .container > * {
+    animation: none !important;
+  }
 }

@@ -18,6 +18,10 @@
   --brand-gold-hover: #eaa408;
   --brand-gold-text: #111827;
 
+  --accent-primary: #0284c7;
+  --accent-secondary: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.36);
+
   --danger-bg: #c81e1e;
   --danger-bg-hover: #a61616;
   --danger-border: #7f1d1d;
@@ -54,6 +58,10 @@
   --brand-gold-hover: #f5aa0a;
   --brand-gold-text: #0b1324;
 
+  --accent-primary: #38bdf8;
+  --accent-secondary: #0284c7;
+  --accent-glow: rgba(56, 189, 248, 0.34);
+
   --danger-bg: #dc2626;
   --danger-bg-hover: #b91c1c;
   --danger-border: #f87171;
@@ -80,6 +88,32 @@
   }
 }
 
+@keyframes navSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes navSlideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
 @keyframes softPulse {
   0%,
   100% {
@@ -88,6 +122,16 @@
   50% {
     box-shadow: 0 16px 34px -4px rgba(200, 30, 30, 0.45);
   }
+}
+
+.navSlideFromRight {
+  animation: navSlideFromRight 0.36s var(--ease-classic) both;
+  will-change: transform, opacity;
+}
+
+.navSlideFromLeft {
+  animation: navSlideFromLeft 0.36s var(--ease-classic) both;
+  will-change: transform, opacity;
 }
 
 * {
