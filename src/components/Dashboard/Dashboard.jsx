@@ -294,63 +294,6 @@ export default function Dashboard({
         </div>
 
         <section className={`${styles.glassPanel} ${styles.card}`}>
-          <div className={styles.cardTitleRow}>
-            <Navigation size={21} className={styles.accentIcon} />
-            <span>{t.leavingHomeTitle}</span>
-          </div>
-          <div className={styles.statusRow}>
-            <span>
-              {t.statusLabel}{" "}
-              {settings.leaveHomeAlertEnabled
-                ? t.monitoringProximity
-                : t.proximityPaused}
-            </span>
-            {settings.homeLocation && (
-              <span className={styles.detectedPill}>{t.homeDetected}</span>
-            )}
-          </div>
-
-          <div className={styles.mapBox}>
-            <div className={styles.geofenceRing} />
-            <div className={styles.homePin}>
-              <Home size={15} />
-              <span>{settings.homeLocation?.addressLabel || t.notSet}</span>
-            </div>
-            <div className={styles.mapFooter}>
-              <span>{t.perimeterLabel}</span>
-              <span>{t.localGpsLabel}</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className={styles.metaBtn}
-            onClick={onOpenSettings}
-          >
-            <span className={styles.metaLeft}>
-              <MapPin size={19} className={styles.accentIcon} />
-              <span>
-                {t.editHomeLocation}{" "}
-                {settings.homeLocation?.addressLabel || t.notSet}
-              </span>
-            </span>
-            <ChevronRight size={19} />
-          </button>
-
-          <button
-            type="button"
-            className={styles.metaBtn}
-            onClick={onOpenSettings}
-          >
-            <span className={styles.metaLeft}>
-              <AlarmClock size={19} color="var(--brand-gold)" />
-              <span>{t.alertTiming}</span>
-            </span>
-            <ChevronRight size={19} />
-          </button>
-        </section>
-
-        <section className={`${styles.glassPanel} ${styles.card}`}>
           <div className={styles.controlGroup}>
             <span className={styles.controlLabel}>{t.remindMeEvery}</span>
             <div className={styles.segmented3}>
@@ -431,6 +374,63 @@ export default function Dashboard({
               <span className={styles.switchThumb} />
             </button>
           </div>
+        </section>
+
+        <section className={`${styles.glassPanel} ${styles.card}`}>
+          <div className={styles.cardTitleRow}>
+            <Navigation size={21} className={styles.accentIcon} />
+            <span>{t.leavingHomeTitle}</span>
+          </div>
+          <div className={styles.statusRow}>
+            <span>
+              {t.statusLabel}{" "}
+              {settings.leaveHomeAlertEnabled
+                ? t.monitoringProximity
+                : t.proximityPaused}
+            </span>
+            {settings.homeLocation && (
+              <span className={styles.detectedPill}>{t.homeDetected}</span>
+            )}
+          </div>
+
+          <div className={styles.mapBox}>
+            <div className={styles.geofenceRing} />
+            <div className={styles.homePin}>
+              <Home size={15} />
+              <span>{settings.homeLocation?.addressLabel || t.notSet}</span>
+            </div>
+            <div className={styles.mapFooter}>
+              <span>{t.perimeterLabel}</span>
+              <span>{t.localGpsLabel}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={styles.metaBtn}
+            onClick={onOpenSettings}
+          >
+            <span className={styles.metaLeft}>
+              <MapPin size={19} className={styles.accentIcon} />
+              <span>
+                {t.editHomeLocation}{" "}
+                {settings.homeLocation?.addressLabel || t.notSet}
+              </span>
+            </span>
+            <ChevronRight size={19} />
+          </button>
+
+          <button
+            type="button"
+            className={styles.metaBtn}
+            onClick={onOpenSettings}
+          >
+            <span className={styles.metaLeft}>
+              <AlarmClock size={19} color="var(--brand-gold)" />
+              <span>{t.alertTiming}</span>
+            </span>
+            <ChevronRight size={19} />
+          </button>
         </section>
 
         <Footer language={settings.language} />
